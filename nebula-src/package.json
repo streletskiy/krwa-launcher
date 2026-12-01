@@ -60,6 +60,6 @@
   "overrides": {
     "http-cache-semantics": "4.3.0",
     "minimatch": "$minimatch",
-    "glob": "^14.0.3"
+    "glob": "^14.0.7"
   }
 }
