@@ -1,6 +1,6 @@
 {
   "name": "krwa-launcher",
-  "version": "0.1.37",
+  "version": "0.1.38",
   "productName": "KRWA Launcher",
   "desktopName": "ru.krwa.launcher",
   "description": "Минималистичный лаунчер сервера KRWA",
@@ -65,7 +65,9 @@
     "http-cache-semantics": "4.3.0",
     "global-agent": "4.1.3",
     "@electron/asar": "4.3.1",
-    "glob": "^14.0.3",
-    "minimatch": "^11.0.4"
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10",
+    "cross-spawn": "^7.1.1",
+    "tar": "^8.1.5"
   }
 }
