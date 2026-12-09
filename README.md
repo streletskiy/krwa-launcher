@@ -11,10 +11,12 @@
 ## Скачать
 
 - [Windows 10/11 x64](https://mc.krwa.ru/download/windows)
-- [Linux x64 AppImage](https://mc.krwa.ru/download/linux)
+- [Steam Deck и Arch Linux x64 (pacman)](https://mc.krwa.ru/download/linux-arch)
+- [Linux x64 и Steam Deck (AppImage)](https://mc.krwa.ru/download/linux)
 - [Linux x64 DEB для Debian/Ubuntu](https://mc.krwa.ru/download/linux-deb)
-- [Steam Deck / Arch Linux x64 (pacman)](https://mc.krwa.ru/download/linux-arch)
 - [macOS Universal — Intel и Apple Silicon](https://mc.krwa.ru/download/macos)
+
+На SteamOS установка пакета `.pacman` требует доступа на запись к системному разделу. AppImage запускается в Desktop Mode без `sudo`.
 
 ## Документация
 
