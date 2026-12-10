@@ -1,4 +1,4 @@
-FROM node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8
+FROM node:24.24.0-alpine3.24@sha256:0a86784c21bbebb1d901d01fcfb06659da580c0d7e81a712d93e4fa2fb3a89f0
 
 # These services use only Node built-ins. Package managers are unnecessary at runtime.
 RUN apk upgrade --no-cache && \
