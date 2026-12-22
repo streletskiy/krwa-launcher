@@ -307,10 +307,12 @@ class OfflineWorld {
         const free = await fs.statfs(this.saves)
         if (free.bavail * free.bsize < 256 * 1024 * 1024)
             throw Error('Для поездки нужно 256 МБ свободного места.')
+        // Persist only the validated coordinate pairs needed to send this parcel back.
+        const parcel = { chunks: area.chunks.map(([x, z]) => [x, z]) }
         const allowed = new Set([
             'level.dat',
-            ...regions(area).keys(),
-            ...regions(area, 'poi').keys(),
+            ...regions(parcel).keys(),
+            ...regions(parcel, 'poi').keys(),
         ])
         const response = await got(API + '/trips/' + trip.id + '/download', {
             headers: this.headers,
@@ -322,24 +324,30 @@ class OfflineWorld {
         if (response.body.length > LIMIT)
             throw Error('Слишком большой архив мира.')
         const entries = new AdmZip(response.body).getEntries()
-        if (
-            !entries.some((e) => e.entryName === 'level.dat') ||
-            entries.length > allowed.size
-        )
+        if (entries.length > allowed.size)
             throw Error('Неполный архив мира.')
-        const stage = await fs.mkdtemp(path.join(this.saves, '.krwa-trip-'))
+        const files = new Map()
         let total = 0
+        for (const entry of entries) {
+            if (!allowed.has(entry.entryName) || files.has(entry.entryName) || entry.isDirectory)
+                throw Error('Посторонний файл в снимке.')
+            total += entry.header.size
+            if (total > LIMIT) throw Error('Неверный размер снимка.')
+            files.set(entry.entryName, entry)
+        }
+        if (!files.has('level.dat')) throw Error('Неполный архив мира.')
+        const stage = await fs.mkdtemp(path.join(this.saves, '.krwa-trip-'))
         try {
-            for (const entry of entries) {
-                if (!allowed.delete(entry.entryName))
-                    throw Error('Посторонний файл в снимке.')
-                total += entry.header.size
-                if (total > LIMIT) throw Error('Неверный размер снимка.')
-                const target = path.join(stage, entry.entryName)
+            for (const relative of allowed) {
+                const entry = files.get(relative)
+                if (!entry) continue
+                const target = path.join(stage, relative)
+                const content = entry.getData()
+                if (content.length !== entry.header.size) throw Error('Неверный размер снимка.')
                 await fs.mkdir(path.dirname(target), { recursive: true })
-                await fs.writeFile(target, entry.getData(), { flag: 'wx' })
+                await fs.writeFile(target, content, { flag: 'wx' })
             }
-            return await this.install(trip, launch, area, stage, name)
+            return await this.install(trip, launch, parcel, stage, name)
         } finally {
             await fs.rm(stage, { recursive: true, force: true })
         }
