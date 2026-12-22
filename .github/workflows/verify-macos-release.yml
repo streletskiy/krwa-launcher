@@ -3,6 +3,10 @@ name: Verify published macOS launcher
 on:
   workflow_dispatch:
     inputs:
+      use_intel:
+        description: Use an Intel runner if Apple Silicon runners are busy
+        type: boolean
+        default: false
       version:
         description: Launcher version to verify
         required: true
@@ -15,7 +19,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-26
+    runs-on: ${{ inputs.use_intel && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 15
     env:
       RELEASE_VERSION: ${{ inputs.version }}

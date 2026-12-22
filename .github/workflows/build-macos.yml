@@ -2,13 +2,18 @@ name: Build macOS launcher
 
 on:
   workflow_dispatch:
+    inputs:
+      use_intel:
+        description: Use an Intel runner if Apple Silicon runners are busy
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.use_intel && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 45
 
     steps:
