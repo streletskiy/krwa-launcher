@@ -28,7 +28,7 @@ jobs:
       - name: Audit all container vulnerability severities
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --scanners vuln --exit-code 1 krwa-security:${{ matrix.image }}
 
   dependency-review:
