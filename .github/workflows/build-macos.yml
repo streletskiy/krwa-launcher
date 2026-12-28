@@ -1,6 +1,8 @@
 name: Build macOS launcher
 
 on:
+  push:
+    branches: [release/macos-0.1.40]
   workflow_dispatch:
     inputs:
       use_intel:
@@ -19,6 +21,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          ref: 8a02840a1d4ba66bf3a06f9d071a53c91d90fe93
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
