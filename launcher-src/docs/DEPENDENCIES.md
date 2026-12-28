@@ -18,3 +18,8 @@ both cleanup APIs; all three platform builds verify ASAR packaging.
 
 These adapters can be removed when upstream dir-compare/temp migrate their
 APIs. Security audits remain enabled, without new advisory exceptions.
+
+The release notes converter uses html-to-text 10 with a scoped htmlparser2
+12 override. Its default parser depends on domutils 3, which is affected by
+GHSA-f3vc-4w2g-4762 and related advisories. Keep the bounded conversion tests
+and remove the override when html-to-text resolves a patched parser itself.

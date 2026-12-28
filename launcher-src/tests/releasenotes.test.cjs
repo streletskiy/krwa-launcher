@@ -25,3 +25,12 @@ test('electron-updater release note arrays are supported', () => {
 
     assert.equal(result, 'Первое изменение\n\nВторое изменение')
 })
+
+test('deep release notes stay bounded and preserve surrounding text', () => {
+    const source = '<p>Start</p>' + '<div>'.repeat(8000) + 'hidden' + '</div>'.repeat(8000) + '<p>End</p>'
+    const result = releaseNotesToPlainText(source)
+    assert.match(result, /^Start/)
+    assert.match(result, /End$/)
+    assert.doesNotMatch(result, /hidden/)
+    assert.equal(releaseNotesToPlainText('x'.repeat(120000)).length, 20000)
+})
