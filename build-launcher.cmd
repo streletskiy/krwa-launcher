@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0launcher-src"
-set "KRWA_NODE_DIR=%~dp0tools\node-v22.24.0-win-x64"
+set "KRWA_NODE_DIR=%~dp0tools\node-v26.15.1-win-x64"
 set "KRWA_NODE=%KRWA_NODE_DIR%\node.exe"
 set "PATH=%KRWA_NODE_DIR%;%PATH%"
 set "KRWA_BUILDER=.\node_modules\electron-builder\out\cli\cli.js"
@@ -30,7 +30,9 @@ if errorlevel 1 exit /b %errorlevel%
 "%KRWA_NODE%" "%KRWA_BUILDER%" --win nsis --prepackaged ".\dist\win-unpacked"
 if errorlevel 1 exit /b %errorlevel%
 cd /d "%~dp0"
-docker run --rm -v "%~dp0launcher-src:/project" -v krwa_launcher_node_modules:/project/node_modules -w /project electronuserland/builder:22 bash -lc "npm ci --no-audit --no-fund --prefer-offline && npx electron-builder --linux AppImage deb pacman --config.directories.output=dist-linux"
+docker build --tag krwa/launcher-build:26.15.1 "%~dp0containers\launcher-build"
+if errorlevel 1 exit /b %errorlevel%
+docker run --rm -v "%~dp0launcher-src:/project" -v krwa_launcher_node_modules:/project/node_modules -w /project krwa/launcher-build:26.15.1 bash -c "npm ci --no-audit --no-fund --prefer-offline && npx electron-builder --linux AppImage deb pacman --config.directories.output=dist-linux"
 if errorlevel 1 exit /b %errorlevel%
 cd /d "%~dp0launcher-src"
 "%KRWA_NODE%" ".\tests\verify-package.cjs" ".\dist-linux\linux-unpacked\resources\app.asar" "%KRWA_VERSION%"

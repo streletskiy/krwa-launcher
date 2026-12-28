@@ -4,7 +4,7 @@ Generate a distribution.json for Helios. Documentation on this format can be fou
 
 ## Requirements
 
-* Node.js 22
+* Node.js 26 LTS
 * Java 8+ (https://adoptium.net/)
   * This is required to run the forge installer, process [XZ](https://tukaani.org/xz/format.html) files, and run bytecode analysis on mod files.
   * Although 1.17 requires Java 16, the forge installer works with Java 8.
@@ -359,3 +359,10 @@ Nebula will store JSON schemas in `${ROOT}/schemas`. This is so that they will a
 [dotenvnpm]: https://www.npmjs.com/package/dotenv
 [distro.md]: https://github.com/dscalzi/HeliosLauncher/blob/master/docs/distro.md
 [jsonschemawebsite]: https://json-schema.org/
+
+### Compiler and linting
+
+The TypeScript 7 compiler is installed as `typescript-native`. Use `npm run build`
+to select that binary explicitly. The schema generator uses the same release.
+ESLint loads its own compatible TypeScript peer until typescript-eslint supports
+7. Validate both metadata schemas with `npm test` after compiling.

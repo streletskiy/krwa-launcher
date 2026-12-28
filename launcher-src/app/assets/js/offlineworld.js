@@ -2,7 +2,7 @@
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const crypto = require('node:crypto')
-const got = require('got')
+const { default: got } = require('got')
 const { withSaveLock } = require('./triplock')
 const wholeWorld = require('./wholeworld')
 const AdmZip = require('adm-zip')
@@ -225,16 +225,16 @@ class OfflineWorld {
     async call(route, options = {}) {
         const data = await got(API + route, {
             timeout: { request: 90000 },
-            retry: 0,
+            retry: { limit: 0 },
             followRedirect: false,
             throwHttpErrors: false,
-            responseType: 'buffer',
+            responseType: 'text',
             ...options,
         })
         if (data.statusCode < 200 || data.statusCode >= 300) {
             let msg
             try {
-                msg = JSON.parse(data.body.toString()).detail
+                msg = JSON.parse(data.body).detail
             } catch {
                 /* Non-JSON proxy error. */
             }
@@ -244,7 +244,7 @@ class OfflineWorld {
                     : 'Сервис поездок недоступен (' + data.statusCode + ').',
             )
         }
-        return JSON.parse(data.body.toString())
+        return JSON.parse(data.body)
     }
     async authenticate() {
         const data = await this.call('/session', {
@@ -318,12 +318,12 @@ class OfflineWorld {
             headers: this.headers,
             timeout: { request: 120000 },
             followRedirect: false,
-            retry: 0,
+            retry: { limit: 0 },
             responseType: 'buffer',
         })
         if (response.body.length > LIMIT)
             throw Error('Слишком большой архив мира.')
-        const entries = new AdmZip(response.body).getEntries()
+        const entries = new AdmZip(Buffer.from(response.body)).getEntries()
         if (entries.length > allowed.size)
             throw Error('Неполный архив мира.')
         const files = new Map()

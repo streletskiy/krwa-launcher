@@ -9,7 +9,6 @@ import { LoggerUtil } from './LoggerUtil.js'
 
 const logger = LoggerUtil.getLogger('SchemaUtil')
 
-const __filename = fileURLToPath(import.meta.url)
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 interface SchemaType {
@@ -49,7 +48,7 @@ export function addSchemaToObject<T>(obj: T, typeName: string, absoluteRoot: str
 
 export async function generateSchemas(absoluteRoot: string): Promise<void> {
 
-    const selfPath = __filename.replace('dist', 'src').replace('.js', '.ts')
+    const selfPath = resolve(__dirname, '../../src/util/SchemaUtil.ts')
 
     const schemaDir = getSchemaDirectory(absoluteRoot)
     if(await pathExists(schemaDir)) {

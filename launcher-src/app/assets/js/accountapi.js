@@ -1,6 +1,5 @@
 const Lang = require('./langloader')
-const got = require('got')
-const FormData = require('form-data')
+const { default: got } = require('got')
 const { YGGDRASIL_API_ROOT } = require('./ipcconstants')
 
 function validateSkinBytes(bytes) {
@@ -65,7 +64,7 @@ function createAccountAPI(root = YGGDRASIL_API_ROOT) {
             validateSkinBytes(bytes)
             const form = new FormData()
             if (type === 'skin') form.append('model', model === 'slim' ? 'slim' : '')
-            form.append('file', bytes, { filename: `${type}.png`, contentType: 'image/png' })
+            form.append('file', new Blob([bytes], { type: 'image/png' }), `${type}.png`)
             const route = new URL(`api/user/profile/${id}/${type}`, root).pathname.slice(1)
             await request(route, { method: 'PUT', headers: { authorization: `Bearer ${accessToken}` }, body: form })
         }

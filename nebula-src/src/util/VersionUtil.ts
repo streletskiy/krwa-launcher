@@ -63,9 +63,7 @@ export class VersionUtil {
     }
 
     public static async getPromotionIndex(): Promise<PromotionsSlim> {
-        const response = await got.get<PromotionsSlim>({
-            method: 'get',
-            url: 'https://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json',
+        const response = await got.get<PromotionsSlim>('https://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json', {
             responseType: 'json'
         })
         return response.body
@@ -95,27 +93,21 @@ export class VersionUtil {
     // Fabric
 
     public static async getFabricInstallerMeta(): Promise<FabricInstallerMeta[]> {
-        const response = await got.get<FabricInstallerMeta[]>({
-            method: 'get',
-            url: 'https://meta.fabricmc.net/v2/versions/installer',
+        const response = await got.get<FabricInstallerMeta[]>('https://meta.fabricmc.net/v2/versions/installer', {
             responseType: 'json'
         })
         return response.body
     }
 
     public static async getFabricLoaderMeta(): Promise<FabricLoaderMeta[]> {
-        const response = await got.get<FabricLoaderMeta[]>({
-            method: 'get',
-            url: 'https://meta.fabricmc.net/v2/versions/loader',
+        const response = await got.get<FabricLoaderMeta[]>('https://meta.fabricmc.net/v2/versions/loader', {
             responseType: 'json'
         })
         return response.body
     }
 
     public static async getFabricGameMeta(): Promise<FabricVersionMeta[]> {
-        const response = await got.get<FabricVersionMeta[]>({
-            method: 'get',
-            url: 'https://meta.fabricmc.net/v2/versions/game',
+        const response = await got.get<FabricVersionMeta[]>('https://meta.fabricmc.net/v2/versions/game', {
             responseType: 'json'
         })
         return response.body
@@ -127,15 +119,13 @@ export class VersionUtil {
             throw new Error('Invalid Fabric or Minecraft version.')
         }
 
-        const response = await got.get({
-            method: 'get',
-            url: `https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(gameVersion)}/${encodeURIComponent(loaderVersion)}/profile/json`,
+        const response = await got.get(`https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(gameVersion)}/${encodeURIComponent(loaderVersion)}/profile/json`, {
             responseType: 'buffer'
         })
         if(response.body.length > 1024 * 1024) {
             throw new Error('Fabric metadata service response is too large.')
         }
-        const body = JSON.parse(response.body.toString('utf8')) as unknown
+        const body = JSON.parse(new TextDecoder().decode(response.body)) as unknown
         return VersionUtil.validateFabricProfile(body, gameVersion)
     }
 

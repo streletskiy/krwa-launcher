@@ -29,3 +29,31 @@ test('texture upload rejects malformed profile IDs and non-PNG content before re
     await assert.rejects(api.upload({ uuid: 'a'.repeat(32), type: 'skin', bytes: Buffer.alloc(24) }), /PNG/)
     await assert.rejects(api.upload({ uuid: 'a'.repeat(32), type: 'cape', bytes: Buffer.alloc(24) }), /account/)
 })
+
+test('native multipart upload sends the skin and model without a session cookie', async () => {
+    const png = Buffer.alloc(24)
+    png.write('89504e470d0a1a0a', 0, 'hex')
+    png.writeUInt32BE(64, 16)
+    png.writeUInt32BE(64, 20)
+    let request
+    const server = createServer(async (req, res) => {
+        const chunks = []
+        for await (const chunk of req) chunks.push(chunk)
+        request = { url: req.url, method: req.method, headers: req.headers, body: Buffer.concat(chunks) }
+        res.end('{}')
+    })
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+    try {
+        const api = createAccountAPI(`http://127.0.0.1:${server.address().port}/api/yggdrasil/`)
+        const uuid = 'a'.repeat(32)
+        await api.upload({ uuid, bytes: png, accessToken: 'test', model: 'slim' })
+        assert.equal(request.method, 'PUT')
+        assert.equal(request.url, `/api/yggdrasil/api/user/profile/${uuid}/skin`)
+        assert.equal(request.headers.cookie, undefined)
+        assert.equal(request.headers.authorization, 'Bearer test')
+        assert.match(request.headers['content-type'], /^multipart\/form-data; boundary=/)
+        assert.ok(request.body.includes('name="model"\r\n\r\nslim'))
+        assert.ok(request.body.includes('filename="skin.png"'))
+        assert.ok(request.body.includes(png))
+    } finally { server.close() }
+})

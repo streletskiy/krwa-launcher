@@ -2,7 +2,7 @@
 const fs = require('node:fs/promises')
 const crypto = require('node:crypto')
 const path = require('node:path')
-const got = require('got')
+const { default: got } = require('got')
 const { withSaveLock } = require('./triplock')
 
 const partSize = 4 * 1024 * 1024
@@ -140,7 +140,7 @@ async function download(client, api, trip, area, stage, progress) {
                         headers: client.headers,
                         followRedirect: false,
                         timeout: { socket: 90000 },
-                        retry: 0,
+                        retry: { limit: 0 },
                     },
                 )
                 try {

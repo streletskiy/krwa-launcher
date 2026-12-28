@@ -34,6 +34,14 @@ for (const name of ['offlineworld.js', 'wholeworld.js', 'scripts/offlineworld.js
         'Packaged offline world module differs from source: ' + name)
 }
 
+for (const name of ['got', 'jquery', 'ejs', '@fontsource-variable/nunito']) {
+    const manifest = path.join('node_modules', name, 'package.json')
+    const bundled = JSON.parse(asar.extractFile(archivePath, manifest).toString('utf8'))
+    const installed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', manifest), 'utf8'))
+    assert.equal(bundled.version, installed.version, `Unexpected packaged ${name} version`)
+}
+assert.ok(!entries.includes('/node_modules/helios-core/node_modules/got/package.json'))
+assert.ok(entries.includes('/node_modules/@fontsource-variable/nunito/index.css'))
 const packageJson = JSON.parse(asar.extractFile(archivePath, 'package.json').toString('utf8'))
 assert.equal(packageJson.version, expectedVersion, 'Packaged launcher version does not match the release version')
 assert.equal(packageJson.desktopName, 'ru.krwa.launcher', 'Packaged launcher is missing its Linux desktop identity')

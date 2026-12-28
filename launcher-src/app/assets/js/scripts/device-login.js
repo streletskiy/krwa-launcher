@@ -1,5 +1,5 @@
 ;(() => {
-    const got = require('got')
+    const { default: got } = require('got')
     const QRCode = require('qrcode')
     const { YGGDRASIL_API_ROOT } = require('./assets/js/ipcconstants')
     const origin = new URL(YGGDRASIL_API_ROOT).origin
@@ -15,7 +15,7 @@
         el('device-retry').hidden = canvas.hidden = true
         el('device-code').textContent = ''
         msg.textContent = Lang.native('Создаём код…')
-        const post = (part, json) => got.post(endpoint + part, { json, signal, throwHttpErrors: false, followRedirect: false, retry: 0, timeout: { request: 12000 } })
+        const post = (part, json) => got.post(endpoint + part, { json, signal, throwHttpErrors: false, followRedirect: false, retry: { limit: 0 }, timeout: { request: 12000 } })
         try {
             const clientToken = ConfigManager.getClientToken() || require('node:crypto').randomUUID()
             const response = await post('start', { client_token: clientToken })

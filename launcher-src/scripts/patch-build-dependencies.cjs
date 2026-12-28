@@ -1,15 +1,15 @@
-// Keep the two legacy build-tool interfaces compatible with patched glob tooling.
-// Remove these adapters when dir-compare and temp update their upstream APIs.
+// Keep legacy dependency interfaces compatible with current libraries.
+// Remove these adapters when dir-compare, temp and helios-core update their upstream APIs.
 const fs = require('node:fs')
 const path = require('node:path')
 
 function patch(file, before, after) {
     const target = require.resolve(file)
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Only the two hardcoded build dependencies below call this helper.
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Only the hardcoded dependencies below call this helper.
     const source = fs.readFileSync(target, 'utf8')
     if (source.includes(after)) return
     if (!source.includes(before)) throw new Error(`Review the dependency adapter for ${path.basename(target)}`)
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- The output is the same resolved build dependency, never user input.
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- The output is the same resolved dependency, never user input.
     fs.writeFileSync(target, source.replace(before, after))
 }
 
@@ -22,3 +22,12 @@ patch('temp/lib/temp.js', "let rimraf     = require('rimraf');",
     `const cleanupOptions = options => ({ recursive: true, force: true, maxRetries: options?.maxBusyTries ?? 3 });
 let rimraf = (target, options, callback) => fs.rm(target, cleanupOptions(options), callback);
 rimraf.sync = (target, options) => fs.rmSync(target, cleanupOptions(options));`)
+
+// Helios 2.3 still passes Got 11's numeric retry and options-only URL.
+// Refuse to silently change a different upstream implementation.
+const mojang = path.join(path.dirname(require.resolve('helios-core')), 'mojang/rest/MojangRestAPI.js')
+patch(mojang, "prefixUrl: MojangRestAPI.AUTH_ENDPOINT,\n        responseType: 'json',\n        retry: 0",
+    "prefixUrl: MojangRestAPI.AUTH_ENDPOINT,\n        responseType: 'json',\n        retry: { limit: 0 }")
+patch(mojang, "url: MojangRestAPI.STATUS_ENDPOINT,\n        responseType: 'json',\n        retry: 0",
+    "responseType: 'json',\n        retry: { limit: 0 } // status")
+patch(mojang, 'MojangRestAPI.statusClient.get({})', 'MojangRestAPI.statusClient.get(MojangRestAPI.STATUS_ENDPOINT)')

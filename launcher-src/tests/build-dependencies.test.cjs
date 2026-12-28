@@ -34,3 +34,15 @@ test('temporary build directories support callback and synchronous cleanup', asy
     await new Promise((resolve, reject) => temp.cleanup(error => error ? reject(error) : resolve()))
     assert.equal(fs.existsSync(second), false)
 })
+
+test('Helios uses the launcher HTTP client with retries disabled for Mojang requests', () => {
+    const { createRequire } = require('node:module')
+    const fromHelios = createRequire(require.resolve('helios-core'))
+    assert.equal(fromHelios.resolve('got'), require.resolve('got'))
+    const { MojangRestAPI } = require('helios-core/mojang')
+    for (const client of [MojangRestAPI.authClient, MojangRestAPI.statusClient]) {
+        assert.equal(client.defaults.options.retry.limit, 0)
+    }
+    const fromTemplates = createRequire(require.resolve('ejs-electron'))
+    assert.equal(fromTemplates.resolve('ejs'), require.resolve('ejs'))
+})

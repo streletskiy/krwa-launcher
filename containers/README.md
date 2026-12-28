@@ -1,7 +1,7 @@
 # Production runtime images
 
 Compose builds these small images locally. Node services need only built-in
-modules. Their Node.js 24.24.0 runtime removes npm/Yarn and their unused
+modules. Their Node.js 26.15.1 runtime removes npm/Yarn and their unused
 dependency trees.
 The Caddy image uses Go 1.27.5, x/net 0.65.0 and patched Alpine.
 
