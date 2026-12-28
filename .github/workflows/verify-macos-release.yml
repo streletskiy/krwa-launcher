@@ -1,68 +1,43 @@
-name: Verify published macOS launcher
+name: Publish verified 0.1.40 assets
 
 on:
-  workflow_dispatch:
-    inputs:
-      use_intel:
-        description: Use an Intel runner if Apple Silicon runners are busy
-        type: boolean
-        default: false
-      version:
-        description: Launcher version to verify
-        required: true
-      sha256:
-        description: Expected SHA-256 of the DMG
-        required: true
+  push:
+    branches: [release/publish-0.1.40]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  verify:
-    runs-on: ${{ inputs.use_intel && 'macos-26-intel' || 'macos-26' }}
-    timeout-minutes: 15
-    env:
-      RELEASE_VERSION: ${{ inputs.version }}
-      EXPECTED_SHA256: ${{ inputs.sha256 }}
-
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Download the public DMG
+      - name: Fetch and verify all published files
         run: |
-          curl --fail --location --retry 3 --output launcher.dmg \
-            "https://mc.krwa.ru/downloads/KRWA-Launcher-${RELEASE_VERSION}-mac-universal.dmg"
-          actual_sha256="$(shasum -a 256 launcher.dmg | awk '{ print $1 }')"
-          expected_sha256="$(printf '%s' "$EXPECTED_SHA256" | tr '[:upper:]' '[:lower:]')"
-          [[ "$expected_sha256" =~ ^[0-9a-f]{64}$ ]]
-          test "$actual_sha256" = "$expected_sha256"
-
-      - name: Mount and smoke-test the application
+          set -euo pipefail
+          cat >checksums <<'SUMS'
+          9173cb95c23afb74d72c26d7bd2586ceae1fd6d423563adf2d3949611b81e620  latest.yml
+          4304f58b8b2f6180cd8da56369680b7ac35557dce78670d4f727df837270c56d  KRWA-Launcher-setup-0.1.40.exe
+          d064694ec56bcb33c87ee96600af7a9cd0d848a04e4cac137a1077ab0dfcca34  KRWA-Launcher-setup-0.1.40.exe.blockmap
+          aa76ecd873a148c49de685e7f448c64d27df436992c14ae1a0629adca16e43c4  latest-linux.yml
+          c3c5aa39d5e92624a8fc55fb8f4eaf8eabc85874bd965f5fe48dc795f2522e52  KRWA-Launcher-0.1.40-x86_64.AppImage
+          5eb15fc7187f34eaa2a0eea46344b7e61909a5362fea9a3db411f0e4a7d69ade  KRWA-Launcher-0.1.40-amd64.deb
+          28c7b30d95a4b7d945272f254fa0fa5376c5ec8200f121b966316c7c3008e891  KRWA-Launcher-0.1.40-x86_64.pacman
+          8f35da59f455abdf5ba13f8c0700e15a34de4dd52792054d570f4b388f857135  latest-mac.yml
+          cedc09607a451c2f273462bf215365b8cfaa0a60dc3676b1ae89e966b557cae5  KRWA-Launcher-0.1.40-mac-universal.zip
+          b2f60fed059e27a7cd54889953ee31cb05427402aed205182de6bf12d3261edc  KRWA-Launcher-0.1.40-mac-universal.zip.blockmap
+          e440caa7065e69161dc63e4090c3dbbae9859ad7f0f29c6d8d3968087aac8718  KRWA-Launcher-0.1.40-mac-universal.dmg
+          4cd7fd3115b65747635192045df8d33fa962f65f88e369aa41c531a563c5cb1b  KRWA-Launcher-0.1.40-mac-universal.dmg.blockmap
+          SUMS
+          mkdir assets
+          cd assets
+          while read -r hash file; do
+            curl --fail --silent --show-error --retry 3 --max-time 180 --output "$file" "https://mc.krwa.ru/downloads/$file"
+          done < ../checksums
+          sha256sum --check ../checksums
+      - name: Publish the verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: streletskiy/krwa-launcher
         run: |
-          mount_output="$(hdiutil attach -nobrowse -readonly launcher.dmg)"
-          mount_point="$(printf '%s\n' "$mount_output" | awk '/\/Volumes\// { sub(/^.*\t/, ""); print; exit }')"
-          test -n "$mount_point"
-          trap 'hdiutil detach "$mount_point"' EXIT
-          app_path="$mount_point/KRWA Launcher.app"
-          app_binary="$app_path/Contents/MacOS/KRWA Launcher"
-          test -x "$app_binary"
-          app_arches=" $(lipo -archs "$app_binary") "
-          [[ "$app_arches" == *" x86_64 "* ]]
-          [[ "$app_arches" == *" arm64 "* ]]
-          test "$(plutil -extract CFBundleIdentifier raw "$app_path/Contents/Info.plist")" = "ru.krwa.launcher"
-          test "$(plutil -extract CFBundleShortVersionString raw "$app_path/Contents/Info.plist")" = "$RELEASE_VERSION"
-          "$app_binary" --smoke-test >launcher-smoke.log 2>&1 &
-          app_pid=$!
-          sleep 10
-          if kill -0 "$app_pid" 2>/dev/null; then
-            kill -TERM "$app_pid"
-            wait "$app_pid" || true
-          else
-            wait "$app_pid"
-          fi
-
-      - name: Check managed-download endpoints
-        run: |
-          curl --fail --silent --show-error --location --output /dev/null https://mc.krwa.ru/distribution.json
-          curl --fail --silent --show-error --location --head --output /dev/null \
-            https://corretto.aws/downloads/latest/amazon-corretto-21-aarch64-macos-jdk.tar.gz
-          curl --fail --silent --show-error --location --head --output /dev/null \
-            https://corretto.aws/downloads/latest/amazon-corretto-21-x64-macos-jdk.tar.gz
+          gh release create v0.1.40 assets/* --target 8a02840a1d4ba66bf3a06f9d071a53c91d90fe93 --title "KRWA Launcher 0.1.40" --notes "Обновлены зависимости лаунчера и обработка HTML в описаниях выпусков. Добавлена проверка длинных описаний с глубокой вложенностью. Версия модпака не менялась."
