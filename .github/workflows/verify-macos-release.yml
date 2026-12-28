@@ -1,29 +1,23 @@
 name: Verify published macOS launcher
 
 on:
-  workflow_dispatch:
-    inputs:
-      use_intel:
-        description: Use an Intel runner if Apple Silicon runners are busy
-        type: boolean
-        default: false
-      version:
-        description: Launcher version to verify
-        required: true
-      sha256:
-        description: Expected SHA-256 of the DMG
-        required: true
+  push:
+    branches: [release/verify-0.1.41]
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    runs-on: ${{ inputs.use_intel && 'macos-26-intel' || 'macos-26' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     env:
-      RELEASE_VERSION: ${{ inputs.version }}
-      EXPECTED_SHA256: ${{ inputs.sha256 }}
+      RELEASE_VERSION: "0.1.41"
+      EXPECTED_SHA256: "0f8d028e0ccd2d7361613ca98523546cc21472e6941215748b54eaacf4b3e32f"
 
     steps:
       - name: Download the public DMG
