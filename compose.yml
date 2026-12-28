@@ -3,7 +3,7 @@ name: krwa-launcher
 services:
   files:
     build: ./containers/caddy
-    image: krwa/caddy:2.11.9-20261222
+    image: krwa/caddy:2.11.9-20261228
     restart: always
     entrypoint: ["/bin/sh", "/usr/local/bin/run-files-with-forwarding-watchdog.sh"]
     ports:
