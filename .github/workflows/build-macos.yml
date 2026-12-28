@@ -1,6 +1,8 @@
 name: Build macOS launcher
 
 on:
+  push:
+    branches: [release/macos-0.1.41]
   workflow_dispatch:
     inputs:
       use_intel:
