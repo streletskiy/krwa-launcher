@@ -1,6 +1,8 @@
 name: Verify published macOS launcher
 
 on:
+  push:
+    branches: [release/verify-intel-0.1.40]
   workflow_dispatch:
     inputs:
       use_intel:
@@ -19,11 +21,11 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ${{ inputs.use_intel && 'macos-26-intel' || 'macos-26' }}
+    runs-on: macos-26-intel
     timeout-minutes: 15
     env:
-      RELEASE_VERSION: ${{ inputs.version }}
-      EXPECTED_SHA256: ${{ inputs.sha256 }}
+      RELEASE_VERSION: "0.1.40"
+      EXPECTED_SHA256: "e440caa7065e69161dc63e4090c3dbbae9859ad7f0f29c6d8d3968087aac8718"
 
     steps:
       - name: Download the public DMG
